@@ -500,8 +500,10 @@ modules = (
     ui.kind_vehicle,
     ui.kind_building,
     ui.kind_creature,
+    ui.kind_clothing,
     ui.panel_dayz,
     ui.tool_collision,
+    ui.kind_clothing_tools,
     ui.panel_pipeline
 )
 
