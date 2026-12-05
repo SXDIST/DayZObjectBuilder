@@ -49,6 +49,8 @@ if "props_object_mesh" in locals():
         reload(tool_utilities)
     if "tool_validation" in locals():
         reload(tool_validation)
+    if "tool_asset" in locals():
+        reload(tool_asset)
 
 
 from . import import_export_armature
@@ -75,3 +77,4 @@ from . import tool_character_rig
 from . import tool_item_grip
 from . import tool_utilities
 from . import tool_validation
+from . import tool_asset

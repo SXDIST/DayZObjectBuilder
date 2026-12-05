@@ -45,6 +45,14 @@ if "data" in locals():
         reload(lodgen)
     if "dayz_tools" in locals():
         reload(dayz_tools)
+    if "texset" in locals():
+        reload(texset)
+    if "configgen" in locals():
+        reload(configgen)
+    if "texset_export" in locals():
+        reload(texset_export)
+    if "asset" in locals():
+        reload(asset)
 
 
 # In order of dependency
@@ -70,3 +78,7 @@ from . import actions
 from . import structure
 from . import lodgen
 from . import dayz_tools
+from . import texset
+from . import configgen
+from . import texset_export
+from . import asset

@@ -465,6 +465,7 @@ modules = (
     props.material,
     props.scene,
     props.lod_generator,
+    props.project,
     ui.props_object_mesh,
     ui.props_material,
     ui.import_export_menu,
@@ -489,6 +490,7 @@ modules = (
     ui.tool_scripts,
     ui.tool_character_rig,
     ui.tool_item_grip,
+    ui.tool_asset,
 )
 
 
