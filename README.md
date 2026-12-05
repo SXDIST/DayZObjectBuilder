@@ -105,6 +105,12 @@ The lineage of this add-on:
 - [**Arma 3 Object Builder**](https://github.com/MrClock8163/Arma3ObjectBuilder) by MrClock — a reimplementation of a similar workflow with extended features and an interface closer to Blender's design. This fork's direct parent, and the source of nearly all of its code.
 - **DayZ Object Builder** — this fork.
 
+The asset kinds of the DayZ tab (item, weapon, vehicle, building, creature and clothing fitting, the
+collision and special LOD tools, Buldozer preview) are ported from **DayZ Model Tools**, released under
+the MIT License; see [`DZObjectBuilder/data/CREDITS.md`](DZObjectBuilder/data/CREDITS.md). No game data
+from it is redistributed: what those tools need to know about vanilla DayZ is read from your own
+unpacked `P:\DZ` on first use.
+
 The name goes back to the **Object Builder** application shipped by Bohemia Interactive, whose modelling functionality the Blender add-ons set out to replace.
 
 ## License

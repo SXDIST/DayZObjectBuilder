@@ -25,6 +25,8 @@ if "bpy" in locals():
         reload(props)
     if "ui" in locals():
         reload(ui)
+    if "fit" in locals():
+        fit.reload_loaded()
 
 import bpy
 
@@ -49,6 +51,7 @@ from . import utilities
 from . import io
 from . import props
 from . import ui
+from . import fit
 
 
 def outliner_enable_update(self, context):
@@ -491,6 +494,9 @@ modules = (
     ui.tool_character_rig,
     ui.tool_item_grip,
     ui.tool_asset,
+    ui.tool_dayz,
+    ui.panel_dayz,
+    ui.panel_pipeline
 )
 
 
