@@ -489,6 +489,7 @@ class DZOB_PT_item_grip(bpy.types.Panel):
     bl_region_type = 'UI'
     bl_category = "Object Builder"
     bl_label = "Item Grip"
+    bl_order = 90
     bl_options = {'DEFAULT_CLOSED'}
 
     @classmethod

@@ -161,6 +161,7 @@ class DZOB_PT_lod_generator(bpy.types.Panel):
     bl_region_type = 'UI'
     bl_category = "Object Builder"
     bl_label = "Auto LODs Generator"
+    bl_order = 10
     bl_options = {'DEFAULT_CLOSED'}
 
     @classmethod

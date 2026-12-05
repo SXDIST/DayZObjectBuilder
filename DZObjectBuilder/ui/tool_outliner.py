@@ -103,6 +103,7 @@ class DZOB_PT_outliner(bpy.types.Panel):
     bl_region_type = 'UI'
     bl_category = "Object Builder"
     bl_label = "Outliner"
+    bl_order = 30
     bl_options = {'DEFAULT_CLOSED'}
 
     doc_url = "https://mrcmodding.gitbook.io/arma-3-object-builder/tools/outliner"

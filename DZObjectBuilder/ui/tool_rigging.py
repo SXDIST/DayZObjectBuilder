@@ -585,6 +585,7 @@ class DZOB_PT_rigging(bpy.types.Panel):
     bl_region_type = 'UI'
     bl_category = "Object Builder"
     bl_label = "Rigging"
+    bl_order = 80
     bl_options = {'DEFAULT_CLOSED'}
 
     doc_url = "https://mrcmodding.gitbook.io/arma-3-object-builder/tools/rigging"

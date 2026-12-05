@@ -193,6 +193,7 @@ class DZOB_PT_vertex_mass(bpy.types.Panel):
     bl_region_type = 'UI'
     bl_category = "Object Builder"
     bl_label = "Vertex Mass Editing"
+    bl_order = 50
     bl_options = {'DEFAULT_CLOSED'}
 
     doc_url = "https://mrcmodding.gitbook.io/arma-3-object-builder/tools/vertex-mass-editing"
