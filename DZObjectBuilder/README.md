@@ -4,6 +4,8 @@ DayZ Object Builder (DZOB) is a free add-on for Blender to help content developm
 
 ## Main features
 
+- the DayZ tab: pick Item, Weapon, Vehicle, Building, Creature or Clothing, then import, set up, check and create the asset in four numbered steps, build the mod and view it in Buldozer (vanilla templates are read from your own unpacked P:\DZ, nothing of the game is shipped)
+- collision and special LOD tools
 - P3D import-export
 - Binarized (ODOL) P3D import
 - XOB import (Enfusion models: armature, mesh, skin weights, UVs and materials)

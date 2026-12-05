@@ -34,8 +34,26 @@ It is a **DayZ**-focused fork of [**Arma 3 Object Builder**](https://github.com/
 
 All entries are grouped under a single **DayZ** submenu in `File ▸ Import` / `File ▸ Export`.
 
+### The DayZ tab
+
+A guided path from any model to a mod in the game, in its own sidebar tab. Pick what you are making —
+**Item, Weapon, Vehicle, Building, Creature or Clothing** — then go down four numbered steps:
+
+1. **Model** — import FBX (also ASCII and FBX 6), OBJ, glTF, DAE, BLEND, XNALara, P3D, or an archive with one of them
+2. **Setup** — what it is: the item category and hand grip, the vanilla weapon, car, motorbike or creature it is fitted to, doors and glass of a building, or the garment type and fit to the body with skin weights
+3. **Check** — what was found and what will go wrong in game, coloured on the model, before anything is written
+4. **Into the Game** — one Create button writes the P3D with every LOD, textures and rvmats, `model.cfg`, `config.cpp` (and scripts / `types.xml` where needed); **Build Mod** binarizes and packs the PBO, **View in Buldozer** opens it in the game's previewer
+
+What the kinds need to know about vanilla DayZ (templates, grips, special LODs, the reference body) is
+read once from your own unpacked `P:\DZ` into your Blender user folder — no game data ships with the
+add-on. On Linux, DayZ Tools run through Wine or the Proton prefix Steam made for them.
+
+The **Manual** kind keeps a step by step pipeline for anything else.
+
 ### Tools
 
+- **Collision & special LODs** — Geometry, View / Fire Geometry, Roadway, Memory and the other special LODs from a model's shape or the vanilla ones
+- **Asset collections, selections & memory points, animations & config, whole model checks**
 - **Auto LODs Generator** — one-click Resolution / Geometry / Memory / Fire Geometry / View Geometry LODs, with the expected names, properties and collection layout
 - **DayZ character master rig** — a bundled, animation-ready rig added straight from the `Add` menu
 - **Item grip** — one click hangs a held model off the character's `RightHand_Dummy` bone with the grip matrix the engine actually uses, so the viewport shows the placement the game draws; plus aligning the held item upright, solving the grip bone from an in-game probe log, and lifting a bone channel out of a vanilla `.anm`
