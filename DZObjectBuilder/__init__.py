@@ -495,6 +495,7 @@ modules = (
     ui.tool_item_grip,
     ui.tool_asset,
     ui.tool_dayz,
+    ui.kind_weapon,
     ui.panel_dayz,
     ui.panel_pipeline
 )
