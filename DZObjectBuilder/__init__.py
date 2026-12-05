@@ -61,7 +61,7 @@ def outliner_enable_update(self, context):
 
 
 class DZOB_OT_prefs_find_dayz_tools(bpy.types.Operator):
-    """Find the DayZ Tools installation through the Windows registry"""
+    """Find the DayZ Tools installation: Windows registry, then the Steam libraries"""
 
     bl_idname = "dzob.prefs_find_dayz_tools"
     bl_label = "Find DayZ Tools"
@@ -72,13 +72,10 @@ class DZOB_OT_prefs_find_dayz_tools(bpy.types.Operator):
         return True
 
     def execute(self, context):
-        try:
-            from winreg import OpenKey, QueryValueEx, HKEY_CURRENT_USER
-            key = OpenKey(HKEY_CURRENT_USER, r"software\bohemia interactive\dayz tools")
-            value, _type = QueryValueEx(key, "path")
-            addon_prefs.dayz_tools = value
-
-        except Exception:
+        found = utilities.dayz_tools.find_tools_dir()
+        if found:
+            addon_prefs.dayz_tools = found
+        else:
             self.report({'ERROR'}, "The DayZ Tools installation could not be found, it has to be set manually")
 
         return {'FINISHED'}
@@ -316,6 +313,22 @@ class DZOB_AT_preferences(bpy.types.AddonPreferences):
         description = "Install directory of the official DayZ Tools",
         subtype = 'DIR_PATH'
     )
+    game_dir: bpy.props.StringProperty(
+        name = "DayZ",
+        description = "Install directory of the game. Built PBOs go to @<Mod>/Addons inside it unless the asset sets another output",
+        subtype = 'DIR_PATH'
+    )
+    tools_launcher: bpy.props.StringProperty(
+        name = "Launcher",
+        description = ("Outside Windows: command that runs the DayZ Tools programs (ImageToPAA, AddonBuilder).\n"
+                       "Paths are passed on Wine's Z: drive. Examples: wine, umu-run"),
+        default = "wine"
+    )
+    wine_prefix: bpy.props.StringProperty(
+        name = "Wine Prefix",
+        description = "Outside Windows: WINEPREFIX for the DayZ Tools programs. Empty: the Proton prefix Steam made for DayZ Tools",
+        subtype = 'DIR_PATH'
+    )
     project_root: bpy.props.StringProperty(
         name = "Project Root",
         description = "Root directory of the project (should be P:\\ for most cases)",
@@ -395,6 +408,11 @@ class DZOB_AT_preferences(bpy.types.AddonPreferences):
             row_dayz_tools = box.row(align=True)
             row_dayz_tools.prop(self, "dayz_tools", icon='TOOL_SETTINGS')
             row_dayz_tools.operator("dzob.prefs_find_dayz_tools", text="", icon='VIEWZOOM')
+            box.prop(self, "game_dir", icon='FILE_FOLDER')
+            if os.name != "nt":
+                box.prop(self, "tools_launcher", icon='CONSOLE')
+                box.prop(self, "wine_prefix", icon='FILE_FOLDER')
+            box.operator("dzob.find_dayz", icon='VIEWZOOM')
             box.prop(self, "project_root", icon='DISK_DRIVE')
             box.prop(self, "custom_data", icon='PRESET')
         
@@ -470,7 +488,7 @@ modules = (
     ui.tool_utilities,
     ui.tool_scripts,
     ui.tool_character_rig,
-    ui.tool_item_grip
+    ui.tool_item_grip,
 )
 
 

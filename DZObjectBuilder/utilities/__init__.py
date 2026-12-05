@@ -43,6 +43,8 @@ if "data" in locals():
         reload(structure)
     if "lodgen" in locals():
         reload(lodgen)
+    if "dayz_tools" in locals():
+        reload(dayz_tools)
 
 
 # In order of dependency
@@ -67,3 +69,4 @@ from . import grip
 from . import actions
 from . import structure
 from . import lodgen
+from . import dayz_tools
