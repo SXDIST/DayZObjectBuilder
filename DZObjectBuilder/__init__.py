@@ -499,6 +499,7 @@ modules = (
     ui.kind_weapon,
     ui.kind_vehicle,
     ui.kind_building,
+    ui.kind_creature,
     ui.panel_dayz,
     ui.tool_collision,
     ui.panel_pipeline
