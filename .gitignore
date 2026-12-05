@@ -3,6 +3,9 @@
 *.zip
 test/
 
+# Files the Blender test suites write (p3d, mcfg round trips)
+tests/outputs/
+
 # The bundled DayZ character master rig is part of the add-on and must be
 # tracked despite the *.blend* rule above (MIT, see DZObjectBuilder/data/CREDITS.md).
 !DZObjectBuilder/data/dayz_master_rig.blend
