@@ -34,6 +34,14 @@ blender -b -noaudio --python tests/mcfg.py
 # End to end grip regression. Plain Python on the outside: it finds Blender itself
 # (DZOB_BLENDER overrides) and re-runs itself inside it with this checkout's add-on.
 python tests/grip.py
+
+# The DayZ tab pipeline. pipeline.py is plain Python (Wine drive mapping, AddonBuilder
+# arguments, PBO listing); the rest run inside Blender from the repo root.
+python tests/pipeline.py
+blender -b -noaudio --factory-startup --python tests/asset_pipeline.py   # crate -> binarized PBO
+blender -b -noaudio --factory-startup --python tests/fit_items.py        # one per asset kind:
+blender -b -noaudio --factory-startup --python tests/fit_weapons.py      # fit_items, fit_weapons,
+#   fit_vehicles, fit_buildings, fit_creatures, fit_clothing, fit_collision, fit_tools, fit_import
 ```
 
 Run a single test case with the usual unittest argument, e.g. `python tests/odol.py TestClass.test_name`.
@@ -53,6 +61,12 @@ bottle held in `p_1hd_erc_idle_low` stands 14.2 degrees off vertical. It needs t
 `P:\` (or `DZOB_PROJECT_ROOT`) and skips without them or without Blender — again, a skipped run is not a
 verified one. The grip matrix itself is measured, never derived; see the header of
 `DZObjectBuilder/utilities/grip.py` before touching the conversion.
+
+The `fit_*` suites and `asset_pipeline.py` write a uniquely named mod under the work drive (`/mnt/...P`,
+`P:\` or `DZOB_PROJECT_ROOT`) and delete it afterwards. They need the vanilla library (below), which they
+build on first run from `P:\DZ`; without the vanilla data they skip with a NOT verified banner.
+`asset_pipeline.py` only proves binarization (`ODOL` inside the PBO) when DayZ Tools is present and the
+project root is a drive root; otherwise it falls back to MLOD and says so.
 
 `requirements.txt` pins `fake-bpy-module` only, for editor completion and static checking. It is not
 needed to run anything.
@@ -87,6 +101,35 @@ converts into it, so there is exactly one import path for geometry. Binarized in
 and one-way — **the add-on never writes ODOL.** The four geometry transforms in `odol_to_mlod.py` (vertex
 frame, normal sign, winding, UV flip) were each settled by measurement against the DayZ v54 corpus and
 are documented in the module header with the evidence; do not "fix" them from first principles.
+
+### The DayZ tab and `fit/`
+
+The sidebar tab "DayZ" (`ui/panel_dayz.py`) is the guided path: pick a kind (Item, Weapon, Vehicle,
+Building, Creature, Clothing, or Manual = `ui/panel_pipeline.py`), then "1. Model -> 2. <setup> ->
+3. Check -> 4. Into the Game". The kind registry is `ui/kinds.py`; each `ui/kind_<name>.py` registers one
+`Kind` (setup drawer, check, Create operator) plus its `Scene.dzob_<name>` settings. Shared operators
+(import, check, Build Mod, Buldozer, library build) are in `ui/tool_dayz.py`; shared state is
+`Scene.dzob_project` (`props/project.py`). The "Object Builder" tab keeps the expert tools.
+
+`fit/` holds the fitting logic ported from DayZ Model Tools (MIT; each file says so in its header).
+Those modules speak DMT's conventions; `fit/host.py` is the only bridge to this add-on (LOD markers ->
+`a3ob_properties_object`, `material['dayz_texture'/'dayz_rvmat']`, the P3D writer `fit/p3d.py`, texture
+sets, paths, packing). Import `fit` submodules lazily inside operators.
+
+**Vanilla library.** Templates, grips, special LODs and reference bodies are Bohemia data and are never
+shipped. `fit/library.py` builds them at runtime from the user's `P:\DZ` into the Blender user folder
+(`DATAFILES/dzob_vanilla`, override with `DZOB_VANILLA_LIBRARY`). Builders are registered with
+`@library.builder(...)` in `fit/vanilla_<area>.py`, run in a thread (no `bpy`), and read ODOL through
+`ctx.read_p3d` / `ctx.mlod`. Readers call `library.load_json(...)` / `library.require(...)`, which raise
+`LibraryMissing` with a message telling the user to build it.
+
+**DayZ Tools under Linux** (`utilities/dayz_tools.py`): tools run through Wine in the Steam DayZ Tools
+prefix (appid 830640); paths are converted with the prefix's `dosdevices` letters, so the project root
+must be the `p:` mapping for AddonBuilder to binarize. When the launcher is the default `wine`, Proton's
+bundled wine is used, because a system wineserver of another version breaks every tool while a Proton
+app is running. Buldozer (`fit/buldozer.py`) is started the way Object Builder does it: the model opens
+in `ObjectBuilder.exe` with "External Viewer" set to `DayZ_x64.exe -buldozer` (through Proton's
+`steam.exe` under Linux) and "Start viewer during startup time" on.
 
 ### Registration
 
