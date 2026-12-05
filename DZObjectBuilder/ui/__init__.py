@@ -61,6 +61,8 @@ if "props_object_mesh" in locals():
         reload(kind_item)
     if "kind_weapon" in locals():
         reload(kind_weapon)
+    if "kind_vehicle" in locals():
+        reload(kind_vehicle)
     if "kind_building" in locals():
         reload(kind_building)
     if "panel_dayz" in locals():
@@ -96,6 +98,7 @@ from . import kinds
 from . import tool_dayz
 from . import kind_item
 from . import kind_weapon
+from . import kind_vehicle
 from . import kind_building
 from . import panel_dayz
 from . import panel_pipeline
