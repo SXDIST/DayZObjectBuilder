@@ -8,7 +8,7 @@
 #   4. Into the Game  "Create Item": model, LODs, Geometry, Memory, textures, model.cfg, config.cpp, the grip script,
 #                     the types.xml entry
 #
-# The hand grip and DZOB's Item Grip tool (Object Builder tab) work on the same engine fact: a held item is drawn at
+# The hand grip and DZOB's Item Grip tool (DayZ tab, Rigging & Animation) work on the same engine fact: a held item is drawn at
 # RightHand_Dummy with one fixed, measured matrix (utilities/grip.py). The grip choice here moves the new model into
 # the frame of a vanilla item and borrows that item's hand pose, so nothing has to be derived; "Show in Hand" then
 # previews the result with the Item Grip tool's measured matrix on the DayZ rig.

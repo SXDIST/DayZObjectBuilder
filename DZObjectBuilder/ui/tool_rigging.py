@@ -583,9 +583,10 @@ class DZOB_MT_rigging_bones(bpy.types.Menu):
 class DZOB_PT_rigging(bpy.types.Panel):
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
-    bl_category = "Object Builder"
+    bl_category = "DayZ"
     bl_label = "Rigging"
-    bl_order = 80
+    bl_parent_id = "DZOB_PT_group_rigging"
+    bl_order = 1
     bl_options = {'DEFAULT_CLOSED'}
 
     doc_url = "https://mrcmodding.gitbook.io/arma-3-object-builder/tools/rigging"
@@ -636,7 +637,7 @@ class DZOB_PT_rigging(bpy.types.Panel):
 class DZOB_PT_rigging_weights(bpy.types.Panel):
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
-    bl_category = "Object Builder"
+    bl_category = "DayZ"
     bl_label = "Weight Painting"
     bl_parent_id = "DZOB_PT_rigging"
     bl_options = {'DEFAULT_CLOSED'}

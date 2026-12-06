@@ -6,10 +6,12 @@
 #   2. <kind setup>    what it is / vanilla template / options (drawn by the kind module)
 #   3. Check           what was found and what will go wrong, before anything is written
 #   4. Into the Game   names, Create, Build Mod, Buldozer, the last result
-#   Paths & Library    DayZ Tools, game, P:, and the vanilla library read from P:\DZ
+#
+# Below it the groups of editing tools (ui/panel_groups.py), and at the bottom:
+#
+#   Paths & Vanilla Library   DayZ Tools, game, P:, and the vanilla library read from P:\DZ
 #
 # The kind "Manual" shows the step by step pipeline of ui/panel_pipeline.py instead of 1-4.
-# The editing tools for experienced users stay in the Object Builder tab.
 
 
 import os
@@ -252,9 +254,8 @@ class DZOB_PT_dayz_paths(bpy.types.Panel):
     bl_region_type = 'UI'
     bl_category = CATEGORY
     bl_label = "Paths & Vanilla Library"
-    bl_parent_id = "DZOB_PT_dayz"
     bl_options = {'DEFAULT_CLOSED'}
-    bl_order = 10
+    bl_order = 100
 
     def draw_header(self, context):
         prefs = get_prefs()

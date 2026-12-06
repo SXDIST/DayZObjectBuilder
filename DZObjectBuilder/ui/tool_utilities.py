@@ -503,7 +503,7 @@ class DZOB_MT_object_builder_misc(bpy.types.Menu):
 class DZOB_MT_object_builder(bpy.types.Menu):
     """DayZ Object Builder utility functions"""
     
-    bl_label = "Object Builder"
+    bl_label = "DayZ"
     
     def draw(self, context):
         self.layout.menu("DZOB_MT_object_builder_topo")
@@ -533,7 +533,7 @@ class DZOB_MT_vertex_groups(bpy.types.Menu):
 class DZOB_MT_help(bpy.types.Menu):
     """Object Builder add-on docs"""
 
-    bl_label = "Object Builder"
+    bl_label = "DayZ Object Builder"
 
     def draw(self, context):
         layout = self.layout

@@ -4,7 +4,7 @@ bl_info = {
     "author": "SXDIST (DZOB fork), MrClock (Arma 3 Object Builder add-on), Hans-Joerg \"Alwarren\" Frieden (original ArmaToolbox add-on)",
     "version": (5, 2, 0),
     "blender": (4, 4, 0),
-    "location": "Object Builder panels",
+    "location": "3D Viewport > Sidebar > DayZ",
     "warning": "Development",
     "doc_url": "https://mrcmodding.gitbook.io/arma-3-object-builder/home",
     "tracker_url": "https://github.com/SXDIST/DayZObjectBuilder/issues",
@@ -400,7 +400,6 @@ class DZOB_AT_preferences(bpy.types.AddonPreferences):
         box.use_property_decorate = False
         
         if self.tabs == 'GENERAL':
-            box.prop(self, "show_info_links")
             box.prop(self, "create_backups")
             row_theme = box.row(align=True)
             row_theme.prop(self, "icon_theme", expand=True)
@@ -480,6 +479,7 @@ modules = (
     ui.import_export_tbcsv,
     ui.import_export_asc,
     ui.import_export_paa,
+    ui.panel_groups,
     ui.tool_lod_generator,
     ui.tool_outliner,
     ui.tool_mass,

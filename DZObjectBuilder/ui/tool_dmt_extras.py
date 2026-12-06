@@ -1,7 +1,7 @@
 # Ported from DayZ Model Tools (DMT), MIT License, Copyright (c) 2026 the DMT authors.
 # See data/CREDITS.md. Adapted for DayZ Object Builder (GPL-3).
 #
-# General editing tools of DMT for the Object Builder tab, only where DZOB had nothing:
+# General editing tools of DMT for the tool groups of the DayZ tab, only where DZOB had nothing:
 #
 #   Asset Collections (35)       one collection per P3D, batch export with a result list and a log
 #   Selections & Memory (45)     several named selections at once, Memory axes, empty LODs
@@ -29,7 +29,7 @@ from ..utilities import data
 from ..utilities import generic as utils
 
 
-CATEGORY = "Object Builder"
+CATEGORY = "DayZ"
 
 ICON_DONE = 'CHECKMARK' if bpy.app.version >= (4, 0, 0) else 'FILE_TICK'
 
@@ -550,7 +550,8 @@ class DZOB_PT_tools_assets(bpy.types.Panel):
     bl_region_type = 'UI'
     bl_category = CATEGORY
     bl_label = "Asset Collections"
-    bl_order = 35
+    bl_parent_id = "DZOB_PT_group_scene"
+    bl_order = 1
     bl_options = {'DEFAULT_CLOSED'}
 
     def draw(self, context):
@@ -707,7 +708,8 @@ class DZOB_PT_tools_selections(bpy.types.Panel):
     bl_region_type = 'UI'
     bl_category = CATEGORY
     bl_label = "Selections & Memory"
-    bl_order = 45
+    bl_parent_id = "DZOB_PT_group_model"
+    bl_order = 1
     bl_options = {'DEFAULT_CLOSED'}
 
     def draw(self, context):
@@ -970,7 +972,8 @@ class DZOB_PT_tools_animations(bpy.types.Panel):
     bl_region_type = 'UI'
     bl_category = CATEGORY
     bl_label = "Animations & Config"
-    bl_order = 65
+    bl_parent_id = "DZOB_PT_group_rigging"
+    bl_order = 3
     bl_options = {'DEFAULT_CLOSED'}
 
     def draw(self, context):
@@ -1153,7 +1156,7 @@ class DZOB_OT_tools_favorite_add(bpy.types.Operator):
         material = context.object.active_material
         texture, rvmat = host.material_paths(material)
         if not texture and not rvmat:
-            utils.op_report(self, {'ERROR'}, "%s has no texture or RVMAT path (Material properties > Object Builder)" % material.name)
+            utils.op_report(self, {'ERROR'}, "%s has no texture or RVMAT path (Material properties > DayZ Material)" % material.name)
             return {'CANCELLED'}
 
         for index, item in enumerate(tools.favorites):
@@ -1262,6 +1265,7 @@ class DZOB_PT_tools_favorites(bpy.types.Panel):
     bl_category = CATEGORY
     bl_label = "Favorites"
     bl_parent_id = "DZOB_PT_materials"
+    bl_order = 4
     bl_options = {'DEFAULT_CLOSED'}
 
     def draw(self, context):

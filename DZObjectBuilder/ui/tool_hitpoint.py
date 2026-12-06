@@ -22,12 +22,13 @@ class DZOB_OT_hitpoints_generate(bpy.types.Operator):
         return {'FINISHED'}
 
 
-class DZOB_PT_hitpoints(bpy.types.Panel):   
+class DZOB_PT_hitpoints(bpy.types.Panel):
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
-    bl_category = "Object Builder"
+    bl_category = "DayZ"
     bl_label = "Hit Point Cloud"
-    bl_order = 70
+    bl_parent_id = "DZOB_PT_group_model"
+    bl_order = 4
     bl_options = {'DEFAULT_CLOSED'}
 
     doc_url = "https://mrcmodding.gitbook.io/arma-3-object-builder/tools/hit-point-cloud"

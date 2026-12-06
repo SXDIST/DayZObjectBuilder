@@ -78,9 +78,10 @@ class DZOB_OT_rename_vertex_groups(bpy.types.Operator):
 class DZOB_PT_renaming(bpy.types.Panel):
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
-    bl_category = "Object Builder"
+    bl_category = "DayZ"
     bl_label = "Renaming"
-    bl_order = 100
+    bl_parent_id = "DZOB_PT_group_scene"
+    bl_order = 3
     bl_options = {'DEFAULT_CLOSED'}
 
     doc_url = "https://mrcmodding.gitbook.io/arma-3-object-builder/tools/renaming"
@@ -100,7 +101,7 @@ class DZOB_UL_renamable_paths(bpy.types.UIList):
 class DZOB_PT_renaming_paths_bulk(bpy.types.Panel):
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
-    bl_category = "Object Builder"
+    bl_category = "DayZ"
     bl_label = "Bulk Replace"
     bl_parent_id = "DZOB_PT_renaming"
     bl_options = {'DEFAULT_CLOSED'}
@@ -129,7 +130,7 @@ class DZOB_PT_renaming_paths_bulk(bpy.types.Panel):
 class DZOB_PT_renaming_paths_root(bpy.types.Panel):
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
-    bl_category = "Object Builder"
+    bl_category = "DayZ"
     bl_label = "Root Replace"
     bl_parent_id = "DZOB_PT_renaming"
     bl_options = {'DEFAULT_CLOSED'}
@@ -151,7 +152,7 @@ class DZOB_PT_renaming_paths_root(bpy.types.Panel):
 class DZOB_PT_renaming_vertex_groups(bpy.types.Panel):
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
-    bl_category = "Object Builder"
+    bl_category = "DayZ"
     bl_label = "Vertex Groups"
     bl_parent_id = "DZOB_PT_renaming"
     bl_options = {'DEFAULT_CLOSED'}

@@ -145,15 +145,15 @@ class DZOB_UL_materials_templates(bpy.types.UIList):
 class DZOB_PT_materials(bpy.types.Panel):
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
-    bl_category = "Object Builder"
+    bl_category = "DayZ"
     bl_label = "Materials"
-    bl_order = 20
+    bl_order = 30
     bl_options = {'DEFAULT_CLOSED'}
 
     doc_url = "https://mrcmodding.gitbook.io/arma-3-object-builder/tools/materials"
     
     def draw_header(self, context):
-        utils.draw_panel_header(self)
+        self.layout.label(icon='MATERIAL')
 
     def draw(self, context):
         pass
@@ -162,9 +162,10 @@ class DZOB_PT_materials(bpy.types.Panel):
 class DZOB_PT_materials_colors(bpy.types.Panel):
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
-    bl_category = "Object Builder"
+    bl_category = "DayZ"
     bl_label = "Colors"
     bl_parent_id = "DZOB_PT_materials"
+    bl_order = 3
     bl_options = {'DEFAULT_CLOSED'}
 
     def draw(self, context):
@@ -211,9 +212,10 @@ class DZOB_PT_materials_colors(bpy.types.Panel):
 class DZOB_PT_materials_templates(bpy.types.Panel):
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
-    bl_category = "Object Builder"
+    bl_category = "DayZ"
     bl_label = "Templates"
     bl_parent_id = "DZOB_PT_materials"
+    bl_order = 1
     bl_options = {'DEFAULT_CLOSED'}
 
     def draw(self, context):
@@ -235,9 +237,10 @@ class DZOB_PT_materials_templates(bpy.types.Panel):
 class DZOB_PT_materials_autosearch(bpy.types.Panel):
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
-    bl_category = "Object Builder"
+    bl_category = "DayZ"
     bl_label = "Texture Auto-Search"
     bl_parent_id = "DZOB_PT_materials"
+    bl_order = 2
     bl_options = {'DEFAULT_CLOSED'}
 
     def draw(self, context):

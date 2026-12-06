@@ -191,9 +191,10 @@ class DZOB_OT_vertex_mass_center(bpy.types.Operator):
 class DZOB_PT_vertex_mass(bpy.types.Panel):
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
-    bl_category = "Object Builder"
+    bl_category = "DayZ"
     bl_label = "Vertex Mass Editing"
-    bl_order = 50
+    bl_parent_id = "DZOB_PT_group_model"
+    bl_order = 3
     bl_options = {'DEFAULT_CLOSED'}
 
     doc_url = "https://mrcmodding.gitbook.io/arma-3-object-builder/tools/vertex-mass-editing"
@@ -245,7 +246,7 @@ class DZOB_PT_vertex_mass(bpy.types.Panel):
 class DZOB_PT_vertex_mass_analyze(bpy.types.Panel):
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
-    bl_category = "Object Builder"
+    bl_category = "DayZ"
     bl_label = "Analyze"
     bl_parent_id = "DZOB_PT_vertex_mass"
     bl_options = {'DEFAULT_CLOSED'}

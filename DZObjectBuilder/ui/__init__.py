@@ -49,6 +49,8 @@ if "props_object_mesh" in locals():
         reload(tool_utilities)
     if "tool_validation" in locals():
         reload(tool_validation)
+    if "panel_groups" in locals():
+        reload(panel_groups)
     if "tool_asset" in locals():
         reload(tool_asset)
     if "panel_pipeline" in locals():
@@ -103,6 +105,7 @@ from . import tool_character_rig
 from . import tool_item_grip
 from . import tool_utilities
 from . import tool_validation
+from . import panel_groups
 from . import tool_asset
 from . import kinds
 from . import tool_dayz
