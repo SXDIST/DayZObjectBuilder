@@ -159,7 +159,18 @@ def _stamps():
         return {}
 
 
+def _known(key):
+    """The builders register when their modules are imported: import them on first use, so a kind can
+    ask for its part before anything else (the Paths panel, a build) has loaded them."""
+
+    if key not in BUILDERS:
+        load_builders()
+    return key in BUILDERS
+
+
 def is_built(key):
+    if not _known(key):
+        return False
     entry = _stamps().get(key)
     if not entry or entry.get("version") != VERSION:
         return False
@@ -182,7 +193,7 @@ def status():
 def require(key):
     """Raise a readable error when a part of the library has not been built."""
 
-    if key not in BUILDERS:
+    if not _known(key):
         raise LibraryMissing("Unknown vanilla library part: %s" % key)
 
     if not is_built(key):
