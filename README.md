@@ -34,9 +34,26 @@ It is a **DayZ**-focused fork of [**Arma 3 Object Builder**](https://github.com/
 
 All entries are grouped under a single **DayZ** submenu in `File ▸ Import` / `File ▸ Export`.
 
+### The DayZ tab
+
+A guided path from any model to a mod in the game, in its own sidebar tab. Pick what you are making —
+**Item, Weapon, Vehicle, Building, Creature or Clothing** — then go down four numbered steps:
+
+1. **Model** — import FBX (also ASCII and FBX 6), OBJ, glTF, DAE, BLEND, XNALara, P3D, or an archive with one of them
+2. **Setup** — what it is: the item category and hand grip, the vanilla weapon, car, motorbike or creature it is fitted to, doors and glass of a building, or the garment type and fit to the body with skin weights
+3. **Check** — what was found and what will go wrong in game, coloured on the model, before anything is written
+4. **Into the Game** — one Create button writes the P3D with every LOD, textures and rvmats, `model.cfg`, `config.cpp` (and scripts / `types.xml` where needed); **Build Mod** binarizes and packs the PBO, **View in Buldozer** opens it in the game's previewer
+
+What the kinds need to know about vanilla DayZ (templates, grips, special LODs, the reference body) is
+read once from your own unpacked `P:\DZ` into your Blender user folder — no game data ships with the
+add-on. On Linux, DayZ Tools run through Wine or the Proton prefix Steam made for them.
+
+The **Manual** kind keeps a step by step pipeline for anything else.
+
 ### Tools
 
-- **Auto LODs Generator** — one-click Resolution / Geometry / Memory / Fire Geometry / View Geometry LODs, with the expected names, properties and collection layout
+- **LODs & Collision** — one tick list for every LOD: Geometry, View / Fire Geometry (box, convex hull or simplified model, or the vanilla weapon / infected / animal ones), Memory, LandContact, View Pilot and the visual LODs, with the expected names, properties and collection layout
+- **Asset collections, selections & memory points, animations & config, whole model checks**
 - **DayZ character master rig** — a bundled, animation-ready rig added straight from the `Add` menu
 - **Item grip** — one click hangs a held model off the character's `RightHand_Dummy` bone with the grip matrix the engine actually uses, so the viewport shows the placement the game draws; plus aligning the held item upright, solving the grip bone from an in-game probe log, and lifting a bone channel out of a vanilla `.anm`
 - **Live proxy editing** — proxies shown in place as non-selectable preview meshes
@@ -75,7 +92,7 @@ Look at the reference, then build your own asset. That is the workflow this was 
 - **DayZ instead of Arma 3 throughout.** Arma-only RTM/BMTR animation support is gone, the Arma 3 Tools integration is now DayZ Tools, and the bundled presets (proxies, penetration materials, rigging skeleton) point at the DayZ data set.
 - **Export warnings about the vanilla clip shape.** Writing an `.anm` now points out where the clip is shaped differently from vanilla's: translation written on every keyed bone rather than the five vanilla movement clips use, and right hand bones below the wrist in a clip that in vanilla gets them from the gear IK layer. Both are worded as differences, not faults — each was suspected of breaking a held item and ruled out in game, and the export still goes through.
 - **The engine's item grip matrix, measured instead of derived.** DayZ neither animates a held item nor gives it a bone; it redraws it every frame at `RightHand_Dummy * E`, where `E` is one fixed matrix the same for every item and carried by no `.p3d`, `.anm` or `model.cfg`. Deriving it by hand means guessing an axis convention and a transposition at once, and a wrong guess is invisible — the preview still looks plausible, and every offline check built on top of it agrees with it. So `E` ships as a value read out of a running game, editable in the preferences from a fresh probe reading, and `tests/grip.py` pins the conversion end to end against the vanilla water bottle.
-- **LOD generation built in.** The formerly separate DayZ LOD Tools add-on is merged in as the Auto LODs Generator, so it no longer has to bridge back into this add-on from the outside.
+- **LOD generation built in.** The formerly separate DayZ LOD Tools add-on is merged in as part of the LODs & Collision panel, so it no longer has to bridge back into this add-on from the outside.
 
 ## Requirements & compatibility
 
@@ -104,6 +121,12 @@ The lineage of this add-on:
 - [**ArmAToolbox**](https://github.com/AlwarrenSidh/ArmAToolbox) by Hans-Joerg "Alwarren" Frieden — the original Blender add-on for the Bohemia Interactive engine formats.
 - [**Arma 3 Object Builder**](https://github.com/MrClock8163/Arma3ObjectBuilder) by MrClock — a reimplementation of a similar workflow with extended features and an interface closer to Blender's design. This fork's direct parent, and the source of nearly all of its code.
 - **DayZ Object Builder** — this fork.
+
+The asset kinds of the DayZ tab (item, weapon, vehicle, building, creature and clothing fitting, the
+collision and special LOD tools, Buldozer preview) are ported from **DayZ Model Tools**, released under
+the MIT License; see [`DZObjectBuilder/data/CREDITS.md`](DZObjectBuilder/data/CREDITS.md). No game data
+from it is redistributed: what those tools need to know about vanilla DayZ is read from your own
+unpacked `P:\DZ` on first use.
 
 The name goes back to the **Object Builder** application shipped by Bohemia Interactive, whose modelling functionality the Blender add-ons set out to replace.
 

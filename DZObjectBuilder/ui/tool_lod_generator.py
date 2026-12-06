@@ -1,3 +1,7 @@
+# The operators of DZOB's Auto LODs Generator. Its panel was merged into "LODs & Collision"
+# (ui/tool_collision.py), which draws these settings and calls utilities/lodgen; dzob.lodgen_generate
+# stays for the Manual pipeline and scripts.
+
 import bpy
 
 from ..props.lod_generator import ensure_default_properties
@@ -156,122 +160,10 @@ def _draw_named_properties(layout, settings, target, title="Named Properties"):
     op.target = target
 
 
-class DZOB_PT_lod_generator(bpy.types.Panel):
-    bl_space_type = 'VIEW_3D'
-    bl_region_type = 'UI'
-    bl_category = "Object Builder"
-    bl_label = "Auto LODs Generator"
-    bl_options = {'DEFAULT_CLOSED'}
-
-    @classmethod
-    def poll(cls, context):
-        return True
-
-    def draw_header(self, context):
-        self.layout.label(icon='FORCE_VORTEX')
-
-    def draw(self, context):
-        layout = self.layout
-        scene = context.scene
-
-        resolution_lods = scene.dzob_resolution_lods
-        geometry_lod = scene.dzob_geometry_lod
-        memory_lod = scene.dzob_memory_lod
-        fire_geometry_lod = scene.dzob_fire_geometry_lod
-        view_geometry_lod = scene.dzob_view_geometry_lod
-        view_pilot_lod = scene.dzob_view_pilot_lod
-
-        # Resolution LODs
-        layout.row(align=True).prop(resolution_lods, "active", icon='MOD_DECIM', text="Resolution LODs")
-
-        if resolution_lods.active:
-            box = layout.box()
-            box.label(text="Resolution LODs", icon='MESH_CUBE')
-            box.row(align=True).prop(resolution_lods, "lod_prefix", icon='FONT_DATA')
-            box.row(align=True).prop(resolution_lods, "first_lod", expand=True)
-            box.row(align=True).prop(resolution_lods, "preset", expand=True)
-
-            first_lod = 1 if resolution_lods.first_lod == 'LOD1' else 0
-            preset = resolution_lods.preset
-            values_prop = (
-                "custom_decimate_values" if preset == 'CUSTOM'
-                else "tris_decimate_values" if preset == 'TRIS'
-                else "quads_decimate_values"
-            )
-            for i in range(first_lod, first_lod + 4):
-                row = box.row(align=True)
-                row.enabled = preset == 'CUSTOM'
-                row.prop(resolution_lods, values_prop, index=i - first_lod, text="LOD%d" % i, icon='MESH_DATA')
-
-            box.separator()
-            box.row(align=True).prop(view_pilot_lod, "active", icon='VIEW_CAMERA', text="View Pilot LOD")
-            if view_pilot_lod.active:
-                box.box().row(align=True).prop(view_pilot_lod, "mesh_type", expand=True)
-
-            _draw_named_properties(layout, resolution_lods, 'RESOLUTION')
-
-            if view_pilot_lod.active:
-                _draw_named_properties(layout, view_pilot_lod, 'VIEW_PILOT', "View Pilot - Named Properties")
-
-        # Geometry LOD
-        layout.row(align=True).prop(geometry_lod, "active", icon='MODIFIER', text="Geometry LOD")
-
-        if geometry_lod.active:
-            box = layout.box()
-            box.label(text="Geometry LOD", icon='MESH_CUBE')
-            box.row(align=True).prop(geometry_lod, "lod_name", icon='FONT_DATA')
-            box.row(align=True).prop(geometry_lod, "geometry_type", expand=True)
-
-            _draw_named_properties(layout, geometry_lod, 'GEOMETRY')
-
-        # Memory LOD
-        layout.row(align=True).prop(memory_lod, "active", icon='EMPTY_AXIS', text="Memory LOD")
-
-        if memory_lod.active:
-            box = layout.box()
-            box.label(text="Memory LOD", icon='EMPTY_AXIS')
-
-            points = box.box()
-            points.label(text="Standard Points", icon='MESH_CUBE')
-            points.row(align=True).prop(memory_lod, "invview_point", icon='MESH_UVSPHERE')
-            points.row(align=True).prop(memory_lod, "bounding_box_points", icon='MESH_CUBE')
-            points.row(align=True).prop(memory_lod, "radius_point", icon='MESH_UVSPHERE')
-            points.row(align=True).prop(memory_lod, "center_point", icon='MESH_UVSPHERE')
-
-            _draw_named_properties(layout, memory_lod, 'MEMORY')
-
-        # Fire Geometry LOD
-        layout.row(align=True).prop(fire_geometry_lod, "active", icon='MODIFIER', text="Fire Geometry LOD")
-
-        if fire_geometry_lod.active:
-            box = layout.box()
-            box.label(text="Fire Geometry LOD", icon='MODIFIER')
-            row = box.row(align=True)
-            row.label(text="Quality:")
-            row.prop(fire_geometry_lod, "quality", text="", slider=True)
-
-            _draw_named_properties(layout, fire_geometry_lod, 'FIRE_GEOMETRY')
-
-        # View Geometry LOD
-        layout.row(align=True).prop(view_geometry_lod, "active", icon='VIEW3D', text="View Geometry LOD")
-
-        if view_geometry_lod.active:
-            box = layout.box()
-            box.label(text="View Geometry LOD", icon='VIEW3D')
-            box.row(align=True).prop(view_geometry_lod, "lod_name", icon='FONT_DATA')
-
-            _draw_named_properties(layout, view_geometry_lod, 'VIEW_GEOMETRY')
-
-        row = layout.row(align=True)
-        row.scale_y = 2.0
-        row.operator("dzob.lodgen_generate", icon='PLAY', text="Generate LODs")
-
-
 classes = (
     DZOB_OT_lodgen_namedprop_add,
     DZOB_OT_lodgen_namedprop_remove,
     DZOB_OT_lodgen_generate,
-    DZOB_PT_lod_generator
 )
 
 

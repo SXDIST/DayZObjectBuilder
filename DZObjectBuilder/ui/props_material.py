@@ -120,7 +120,7 @@ class DZOB_UL_common_procedurals(bpy.types.UIList):
 class DZOB_PT_material(bpy.types.Panel):
     bl_region_type = 'WINDOW'
     bl_space_type = 'PROPERTIES'
-    bl_label = "Object Builder: Material Properties"
+    bl_label = "DayZ Material"
     bl_context = "material"
 
     doc_url = "https://mrcmodding.gitbook.io/arma-3-object-builder/properties/material"

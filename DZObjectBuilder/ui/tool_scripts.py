@@ -91,7 +91,7 @@ classes = (
 
 def draw_scripts_menu(self, context):
     self.layout.separator()
-    self.layout.menu("DZOB_MT_scripts", text="Object Builder", icon_value=get_icon("addon"))
+    self.layout.menu("DZOB_MT_scripts", text="DayZ", icon_value=get_icon("addon"))
 
 
 def register():

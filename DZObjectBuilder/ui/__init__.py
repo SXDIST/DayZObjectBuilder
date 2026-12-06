@@ -49,6 +49,36 @@ if "props_object_mesh" in locals():
         reload(tool_utilities)
     if "tool_validation" in locals():
         reload(tool_validation)
+    if "panel_groups" in locals():
+        reload(panel_groups)
+    if "tool_asset" in locals():
+        reload(tool_asset)
+    if "panel_pipeline" in locals():
+        reload(panel_pipeline)
+    if "kinds" in locals():
+        reload(kinds)
+    if "tool_dayz" in locals():
+        reload(tool_dayz)
+    if "kind_item" in locals():
+        reload(kind_item)
+    if "kind_weapon" in locals():
+        reload(kind_weapon)
+    if "kind_vehicle" in locals():
+        reload(kind_vehicle)
+    if "kind_building" in locals():
+        reload(kind_building)
+    if "kind_creature" in locals():
+        reload(kind_creature)
+    if "kind_clothing" in locals():
+        reload(kind_clothing)
+    if "panel_dayz" in locals():
+        reload(panel_dayz)
+    if "tool_dmt_extras" in locals():
+        reload(tool_dmt_extras)
+    if "tool_collision" in locals():
+        reload(tool_collision)
+    if "kind_clothing_tools" in locals():
+        reload(kind_clothing_tools)
 
 
 from . import import_export_armature
@@ -75,3 +105,18 @@ from . import tool_character_rig
 from . import tool_item_grip
 from . import tool_utilities
 from . import tool_validation
+from . import panel_groups
+from . import tool_asset
+from . import kinds
+from . import tool_dayz
+from . import kind_item
+from . import kind_weapon
+from . import kind_vehicle
+from . import kind_building
+from . import kind_creature
+from . import kind_clothing
+from . import panel_dayz
+from . import tool_dmt_extras
+from . import tool_collision
+from . import kind_clothing_tools
+from . import panel_pipeline

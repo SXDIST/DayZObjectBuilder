@@ -60,11 +60,11 @@ def is_valid_idx(index, subscriptable):
 
 
 def draw_panel_header(panel):
-    if not get_prefs().show_info_links:
-        return
-        
-    row = panel.layout.row(align=True)
-    row.operator("wm.url_open", text="", icon='HELP', emboss=False).url = panel.doc_url
+    """Panels used to show a link to the upstream Arma 3 Object Builder manual here. The links pointed
+    at another game's documentation and cluttered every header, so headers stay plain; the manual is
+    still in the Help menu."""
+
+    return
 
 
 @contextmanager
