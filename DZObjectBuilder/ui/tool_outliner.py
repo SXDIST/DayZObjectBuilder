@@ -101,8 +101,10 @@ class DZOB_OT_indentify_lod(bpy.types.Operator):
 class DZOB_PT_outliner(bpy.types.Panel):
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
-    bl_category = "Object Builder"
+    bl_category = "DayZ"
     bl_label = "Outliner"
+    bl_parent_id = "DZOB_PT_group_scene"
+    bl_order = 2
     bl_options = {'DEFAULT_CLOSED'}
 
     doc_url = "https://mrcmodding.gitbook.io/arma-3-object-builder/tools/outliner"
@@ -142,7 +144,7 @@ class DZOB_PT_outliner(bpy.types.Panel):
 class DZOB_PT_outliner_proxies(bpy.types.Panel):
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
-    bl_category = "Object Builder"
+    bl_category = "DayZ"
     bl_label = "Proxies"
     bl_parent_id = "DZOB_PT_outliner"
     bl_options = {'DEFAULT_CLOSED'}

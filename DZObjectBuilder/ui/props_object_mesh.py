@@ -569,7 +569,7 @@ class DZOB_UL_proxy_access(bpy.types.UIList):
 class DZOB_PT_object_mesh(bpy.types.Panel):
     bl_region_type = 'WINDOW'
     bl_space_type = 'PROPERTIES'
-    bl_label = "Object Builder: LOD Properties"
+    bl_label = "DayZ LOD"
     bl_context = "data"
     bl_options = {'DEFAULT_CLOSED'}
 
@@ -705,7 +705,7 @@ class DZOB_PT_object_mesh_copies(bpy.types.Panel):
 class DZOB_PT_object_mesh_flags(bpy.types.Panel):
     bl_region_type = 'WINDOW'
     bl_space_type = 'PROPERTIES'
-    bl_label = "Object Builder: Flag Groups"
+    bl_label = "DayZ Flags"
     bl_context = "data"
     bl_options = {'DEFAULT_CLOSED'}
 
@@ -819,7 +819,7 @@ class DZOB_PT_object_mesh_flags_face(bpy.types.Panel):
 class DZOB_PT_object_proxy(bpy.types.Panel):
     bl_region_type = 'WINDOW'
     bl_space_type = 'PROPERTIES'
-    bl_label = "Object Builder: Proxy Properties"
+    bl_label = "DayZ Proxy"
     bl_context = "data"
     bl_options = {'DEFAULT_CLOSED'}
 
@@ -861,7 +861,7 @@ class DZOB_PT_object_proxy(bpy.types.Panel):
 class DZOB_PT_object_dtm(bpy.types.Panel):
     bl_region_type = 'WINDOW'
     bl_space_type = 'PROPERTIES'
-    bl_label = "Object Builder: DTM Properties"
+    bl_label = "DayZ Terrain (DTM)"
     bl_context = "data"
     bl_options = {'DEFAULT_CLOSED'}
 

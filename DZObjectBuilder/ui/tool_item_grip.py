@@ -487,8 +487,10 @@ Raw numbers from an .anm cannot be written into a pose bone: a pose is measured 
 class DZOB_PT_item_grip(bpy.types.Panel):
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
-    bl_category = "Object Builder"
+    bl_category = "DayZ"
     bl_label = "Item Grip"
+    bl_parent_id = "DZOB_PT_group_rigging"
+    bl_order = 2
     bl_options = {'DEFAULT_CLOSED'}
 
     @classmethod
