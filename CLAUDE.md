@@ -30,6 +30,7 @@ python tests/xob.py          # .xob axis conversion: handedness, facing, winding
 # Suites that drive the operators — need Blender with the add-on installed and enabled.
 blender -b -noaudio --python tests/p3d.py
 blender -b -noaudio --python tests/mcfg.py
+blender -b -noaudio --factory-startup --python tests/buldozer.py   # Buldozer startup option, faked registry
 
 # End to end grip regression. Plain Python on the outside: it finds Blender itself
 # (DZOB_BLENDER overrides) and re-runs itself inside it with this checkout's add-on.
@@ -139,7 +140,10 @@ must be the `p:` mapping for AddonBuilder to binarize. When the launcher is the 
 bundled wine is used, because a system wineserver of another version breaks every tool while a Proton
 app is running. Buldozer (`fit/buldozer.py`) is started the way Object Builder does it: the model opens
 in `ObjectBuilder.exe` with "External Viewer" set to `DayZ_x64.exe -buldozer` (through Proton's
-`steam.exe` under Linux) and "Start viewer during startup time" on.
+`steam.exe` under Linux) and "Start viewer during startup time" on for that one start only. The option is
+Object Builder's own registry setting, so `fit/buldozer.py` puts it back once Buldozer is up, again when
+Object Builder exits, and on the next add-on start (`tests/buldozer.py`); left on, every Object Builder
+the user opens would start Buldozer.
 
 ### Registration
 

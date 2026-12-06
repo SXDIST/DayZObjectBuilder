@@ -329,9 +329,23 @@ classes = (
 )
 
 
+def _restore_buldozer_startup():
+    # Object Builder's "Start viewer during startup time" is on only for a start from View in Buldozer;
+    # put it back when Blender was closed before that Object Builder (see fit/buldozer.py).
+    try:
+        from ..fit import buldozer
+        buldozer.restore_startup()
+    except Exception:
+        traceback.print_exc()
+    return None
+
+
 def register():
     for cls in classes:
         bpy.utils.register_class(cls)
+
+    if not bpy.app.background:
+        bpy.app.timers.register(_restore_buldozer_startup, first_interval=2.0)
 
     print("\t" + "UI: DayZ tab operators")
 

@@ -6,9 +6,13 @@
 #
 #   - Object Builder's "External Viewer" is set to the game's DayZ_x64.exe -buldozer when it is unset
 #     or points to a missing file;
-#   - "Start viewer during startup time" is switched on, so Buldozer comes up with the opened model.
-#     (DayZ Model Tools sends the menu command View > Viewers > Buldozer > Start/Restart to the window
-#     instead, which only works on Windows. The startup option works the same under Wine.)
+#   - "Start viewer during startup time" is switched on for this one start only, so Buldozer comes up
+#     with the opened model. (DayZ Model Tools sends the menu command View > Viewers > Buldozer >
+#     Start/Restart to the window instead, which only works on Windows. The startup option works the
+#     same under Wine.) The option is Object Builder's own setting, kept in the registry, so left on it
+#     would start Buldozer every time the user opens Object Builder: it is put back to what it was as
+#     soon as Buldozer is up, again when Object Builder exits (it saves its settings then), and on the
+#     next start of the add-on when Blender was closed in between (a note in the Blender user folder).
 #
 # What is shown: the P3D of the last Create of the current kind (exactly what goes into the game),
 # else the selected LOD objects (or the LODs in the collection of the active object), else the
@@ -33,7 +37,7 @@ VIEWER_VALUE = "%External Viewer"
 STARTUP_VALUE = "#Start viewer during startup time"
 OBJECT_BUILDER = ("Bin", "ObjectBuilder", "ObjectBuilder.exe")
 
-_STATE = {"process": None}
+_STATE = {"process": None, "generation": 0}
 
 
 def object_builder_exe():
@@ -92,7 +96,8 @@ def _wine_user_reg():
 
 
 def _reg_wine_read(name):
-    """Value from the prefix's user.reg (reading the file needs no Wine process)."""
+    """Value from the prefix's user.reg (reading the file needs no Wine process). While a wineserver runs
+    the file can lag behind the live registry by a while; every caller only needs that much."""
 
     path = _wine_user_reg()
     if not path or not os.path.isfile(path):
@@ -115,13 +120,38 @@ def _reg_wine_read(name):
     return ""
 
 
-def _reg_wine_write(values):
+def _wine_for_registry(prefs):
+    """Wine launcher for `reg add`. Proton's own wine when the prefix is a Proton one: Object Builder runs
+    under Proton, and a wine of another version cannot talk to its running wineserver."""
+
+    launcher = (prefs.tools_launcher or "wine").strip()
+    if launcher in ("wine", "proton"):
+        proton = dayz_tools.find_proton(dayz_tools.wine_prefix(prefs))
+        if proton:
+            for sub in ("files", "dist"):
+                wine = os.path.join(os.path.dirname(proton), sub, "bin", "wine")
+                if os.path.isfile(wine):
+                    return [wine]
+    return shlex.split(launcher)
+
+
+def _writer():
+    """A function that writes Object Builder settings, made in the main thread (it reads the add-on
+    preferences) so that a worker thread can call it."""
+
+    if os.name == "nt":
+        return _reg_windows_write
+
     prefs = host.prefs()
     env = dayz_tools.tool_environment(prefs)
-    launcher = shlex.split(prefs.tools_launcher or "wine")
-    for name, value in values.items():
-        subprocess.run(launcher + ["reg", "add", "HKCU\\" + OB_KEY, "-v", name, "-t", "REG_SZ", "-d", value, "-f"],
-                       env=env, capture_output=True, timeout=60)
+    launcher = _wine_for_registry(prefs)
+
+    def write(values):
+        for name, value in values.items():
+            subprocess.run(launcher + ["reg", "add", "HKCU\\" + OB_KEY, "/v", name, "/t", "REG_SZ", "/d", value, "/f"],
+                           env=env, capture_output=True, timeout=60)
+
+    return write
 
 
 def _read(name):
@@ -129,10 +159,7 @@ def _read(name):
 
 
 def _write(values):
-    if os.name == "nt":
-        _reg_windows_write(values)
-    else:
-        _reg_wine_write(values)
+    _writer()(values)
 
 
 def _viewer_exists(command):
@@ -154,7 +181,8 @@ def _viewer_exists(command):
 
 
 def ensure_viewer():
-    """Point Object Builder at Buldozer and let it start Buldozer on startup. Returns the viewer command."""
+    """Point Object Builder at Buldozer. Returns the viewer command. Starting it on startup is switched on
+    by launch() for its own start only."""
 
     current = _read(VIEWER_VALUE)
     values = {}
@@ -165,13 +193,126 @@ def ensure_viewer():
         current = viewer_command(game)
         values[VIEWER_VALUE] = current
 
-    if _read(STARTUP_VALUE) != "1":
-        values[STARTUP_VALUE] = "1"
-
     if values:
         _write(values)
 
     return current
+
+
+# ------------------------------------------------------------------- "Start viewer during startup"
+
+def _restore_note():
+    return os.path.join(bpy.utils.user_resource('DATAFILES'), "dzob_buldozer_startup.txt")
+
+
+def _viewer_pids():
+    """Process ids of the running Buldozers (DayZ_x64.exe -buldozer)."""
+
+    found = set()
+    if os.name == "nt":
+        try:
+            out = subprocess.run(["wmic", "process", "where", "name='DayZ_x64.exe'", "get", "CommandLine,ProcessId", "/format:csv"],
+                                 capture_output=True, text=True, timeout=20, creationflags=0x08000000).stdout
+        except Exception:
+            return found
+        for line in out.splitlines():
+            if "-buldozer" in line.lower():
+                found.add(line.rsplit(",", 1)[-1].strip())
+        return found
+
+    for pid in os.listdir("/proc"):
+        if not pid.isdigit():
+            continue
+        try:
+            with open("/proc/%s/cmdline" % pid, "rb") as file:
+                line = file.read().lower()
+        except OSError:
+            continue
+        if b"dayz_x64.exe" in line and b"-buldozer" in line:
+            found.add(pid)
+    return found
+
+
+def _switch_startup_on():
+    """Switch "Start viewer during startup time" on for one start of Object Builder. Returns the function
+    that puts the old value back (safe to call more than once and from a worker thread)."""
+
+    write = _writer()
+    note = _restore_note()
+    old = _read(STARTUP_VALUE)
+    if old == "1":
+        old = ""  # left on by an older version of this add-on: do not keep that
+    else:
+        try:
+            os.makedirs(os.path.dirname(note), exist_ok=True)
+            with open(note, "w", encoding="utf8") as file:
+                file.write(old)
+        except OSError:
+            pass
+    write({STARTUP_VALUE: "1"})
+
+    def restore():
+        try:
+            write({STARTUP_VALUE: old})
+        except Exception as ex:
+            print("DZOB: could not switch Object Builder's \"%s\" back: %s" % (STARTUP_VALUE[1:], ex))
+
+    return restore, note
+
+
+def _watch(process, restore, note, before, generation, timeout=300):
+    """Worker thread: put the option back once a new Buldozer is up (Object Builder has read the option by
+    then), and again when Object Builder exits, which writes its settings back. A watcher of an earlier
+    start that ends after a new start leaves the option to the new one."""
+
+    import time
+
+    def current():
+        return _STATE["generation"] == generation
+
+    started = time.monotonic()
+    while process.poll() is None and time.monotonic() - started < timeout and not (_viewer_pids() - before):
+        time.sleep(2)
+    if current():
+        restore()
+
+    process.wait()
+    time.sleep(3)
+    if not current():
+        return
+    restore()
+    try:
+        os.remove(note)
+    except OSError:
+        pass
+
+
+def restore_startup():
+    """On add-on start: put the option back after a Blender that was closed while Object Builder ran,
+    and switch it off when an older version of the add-on left it on for its own viewer."""
+
+    note = _restore_note()
+    values = {}
+    if os.path.isfile(note):
+        with open(note, encoding="utf8") as file:
+            values[STARTUP_VALUE] = file.read().strip()
+    elif _read(STARTUP_VALUE) == "1" and "DZOB_Buldozer" in _read(VIEWER_VALUE):
+        values[STARTUP_VALUE] = ""
+
+    if not values:
+        return
+
+    write = _writer()
+
+    def work():
+        write(values)
+        try:
+            os.remove(note)
+        except OSError:
+            pass
+
+    import threading
+    threading.Thread(target=work, daemon=True).start()
 
 
 # ------------------------------------------------------------------------------------ what to show
@@ -332,10 +473,17 @@ def launch(path):
 
     ensure_viewer()
     close()
+    before = _viewer_pids()
+    _STATE["generation"] += 1
+    restore, note = _switch_startup_on()
 
     prefs = host.prefs()
     if os.name == "nt":
-        process = subprocess.Popen([exe, path], cwd=os.path.dirname(exe))
+        try:
+            process = subprocess.Popen([exe, path], cwd=os.path.dirname(exe))
+        except Exception:
+            restore()
+            raise
     else:
         # Through Proton when there is one: Buldozer is DayZ_x64.exe, which needs the Steam client,
         # and only Proton bridges it into the prefix. Object Builder starts Buldozer as its child,
@@ -347,8 +495,15 @@ def launch(path):
             command, env = proton
         else:
             command, env = dayz_tools.build_command(prefs, exe, [target]), dayz_tools.tool_environment(prefs)
-        process = subprocess.Popen(command, cwd=os.path.dirname(exe), env=env,
-                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        try:
+            process = subprocess.Popen(command, cwd=os.path.dirname(exe), env=env,
+                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        except Exception:
+            restore()
+            raise
+
+    import threading
+    threading.Thread(target=_watch, args=(process, restore, note, before, _STATE["generation"]), daemon=True).start()
 
     _STATE["process"] = process
     return process
