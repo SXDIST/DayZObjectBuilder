@@ -109,7 +109,17 @@ Building, Creature, Clothing, or Manual = `ui/panel_pipeline.py`), then "1. Mode
 3. Check -> 4. Into the Game". The kind registry is `ui/kinds.py`; each `ui/kind_<name>.py` registers one
 `Kind` (setup drawer, check, Create operator) plus its `Scene.dzob_<name>` settings. Shared operators
 (import, check, Build Mod, Buldozer, library build) are in `ui/tool_dayz.py`; shared state is
-`Scene.dzob_project` (`props/project.py`). The "Object Builder" tab keeps the expert tools.
+`Scene.dzob_project` (`props/project.py`).
+
+Every other sidebar tool lives in the same tab, below the guided panel. "LODs & Collision"
+(`ui/tool_collision.py`) is one panel for every LOD the add-on makes: a tick list of Geometry, View / Fire
+Geometry, Memory, LandContact, View Pilot and the visual LODs, made by `dzob.lods_make` (all ticked, or one
+step). It replaced the separate Auto LODs Generator panel; the `lodgen` operators in
+`ui/tool_lod_generator.py` stay because other code calls them. The rest are sub-panels of the groups in
+`ui/panel_groups.py` (Model Data, Rigging & Animation, Scene & Names) or of Materials; "Paths & Vanilla
+Library" is the last panel. A new tool panel sets `bl_category = "DayZ"` and
+`bl_parent_id` to its group; group headers carry the only icons. Properties editor panels are named
+"DayZ LOD", "DayZ Material", etc.
 
 `fit/` holds the fitting logic ported from DayZ Model Tools (MIT; each file says so in its header).
 Those modules speak DMT's conventions; `fit/host.py` is the only bridge to this add-on (LOD markers ->

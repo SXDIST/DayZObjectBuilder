@@ -52,9 +52,8 @@ The **Manual** kind keeps a step by step pipeline for anything else.
 
 ### Tools
 
-- **Collision & special LODs** — Geometry, View / Fire Geometry, Roadway, Memory and the other special LODs from a model's shape or the vanilla ones
+- **LODs & Collision** — one tick list for every LOD: Geometry, View / Fire Geometry (box, convex hull or simplified model, or the vanilla weapon / infected / animal ones), Memory, LandContact, View Pilot and the visual LODs, with the expected names, properties and collection layout
 - **Asset collections, selections & memory points, animations & config, whole model checks**
-- **Auto LODs Generator** — one-click Resolution / Geometry / Memory / Fire Geometry / View Geometry LODs, with the expected names, properties and collection layout
 - **DayZ character master rig** — a bundled, animation-ready rig added straight from the `Add` menu
 - **Item grip** — one click hangs a held model off the character's `RightHand_Dummy` bone with the grip matrix the engine actually uses, so the viewport shows the placement the game draws; plus aligning the held item upright, solving the grip bone from an in-game probe log, and lifting a bone channel out of a vanilla `.anm`
 - **Live proxy editing** — proxies shown in place as non-selectable preview meshes
@@ -93,7 +92,7 @@ Look at the reference, then build your own asset. That is the workflow this was 
 - **DayZ instead of Arma 3 throughout.** Arma-only RTM/BMTR animation support is gone, the Arma 3 Tools integration is now DayZ Tools, and the bundled presets (proxies, penetration materials, rigging skeleton) point at the DayZ data set.
 - **Export warnings about the vanilla clip shape.** Writing an `.anm` now points out where the clip is shaped differently from vanilla's: translation written on every keyed bone rather than the five vanilla movement clips use, and right hand bones below the wrist in a clip that in vanilla gets them from the gear IK layer. Both are worded as differences, not faults — each was suspected of breaking a held item and ruled out in game, and the export still goes through.
 - **The engine's item grip matrix, measured instead of derived.** DayZ neither animates a held item nor gives it a bone; it redraws it every frame at `RightHand_Dummy * E`, where `E` is one fixed matrix the same for every item and carried by no `.p3d`, `.anm` or `model.cfg`. Deriving it by hand means guessing an axis convention and a transposition at once, and a wrong guess is invisible — the preview still looks plausible, and every offline check built on top of it agrees with it. So `E` ships as a value read out of a running game, editable in the preferences from a fresh probe reading, and `tests/grip.py` pins the conversion end to end against the vanilla water bottle.
-- **LOD generation built in.** The formerly separate DayZ LOD Tools add-on is merged in as the Auto LODs Generator, so it no longer has to bridge back into this add-on from the outside.
+- **LOD generation built in.** The formerly separate DayZ LOD Tools add-on is merged in as part of the LODs & Collision panel, so it no longer has to bridge back into this add-on from the outside.
 
 ## Requirements & compatibility
 

@@ -297,6 +297,29 @@ def simplified_copy(context, source, collection, name, lod_type, ratio=0.30):
     return obj
 
 
+def hull_lod(context, source, collection, name, lod_type, quality=10):
+    """One convex shell around the whole model (the hull of DZOB's Auto LODs Generator), Component01.
+    quality 1-10: below 10 the hull is thinned and hulled again, so it stays convex with fewer points."""
+
+    from ..utilities.lodgen import fire_geometry as lodgen_fire
+
+    obj = simplified_copy(context, source, collection, name, lod_type, ratio=1.0)
+    lodgen_fire._build_convex_hull(obj)
+    ratio = max(0.1, min(int(quality), 10) / 10.0)
+    if ratio < 1.0 and len(obj.data.polygons) > 12:
+        modifier = obj.modifiers.new('DZOB hull quality', 'DECIMATE')
+        modifier.ratio = ratio
+        lodgen_fire._apply_modifiers(context, obj)
+        lodgen_fire._build_convex_hull(obj)
+    if not obj.data.polygons:
+        remove_existing(obj)
+        raise RuntimeError("%s is too flat for a convex hull: use Box or Model Shape" % source.name)
+
+    clear_components(obj)
+    add_component01(obj)
+    return obj
+
+
 # ------------------------------------------------------------------------- P3D LOD -> object
 
 def create_lod_object(lod, collection, name):
@@ -537,8 +560,9 @@ def animal_memory(source, collection, forward_axis='X+'):
 
 # --------------------------------------------------------------------------------- generators
 
-def generate_geometry(context, mode, shape, total_mass):
-    """Geometry LOD. mode: 'OBJECT', 'INFECTED', 'ANIMAL', 'WEAPON'; shape: 'BOX' or 'MODEL'.
+def generate_geometry(context, mode, shape, total_mass, quality=10):
+    """Geometry LOD. mode: 'OBJECT', 'INFECTED', 'ANIMAL', 'WEAPON'; shape: 'BOX', 'MODEL' or 'HULL'
+    (quality 1-10 thins the hull).
     Returns (object, what was made, note). An existing Geometry is kept for plain objects and
     replaced for the template modes, as DMT did."""
 
@@ -563,6 +587,9 @@ def generate_geometry(context, mode, shape, total_mass):
     elif mode == 'INFECTED':
         obj = template_lod('INFECTED', 'GEOMETRY', source, collection, "Geometry [Infected]")
         label = "infected template (class=man, 1a-34a / 1c-8c)"
+    elif shape == 'HULL':
+        obj = hull_lod(context, source, collection, "Geometry", 'GEOMETRY', quality)
+        label = "convex hull of the model"
     elif shape == 'MODEL':
         obj = simplified_copy(context, source, collection, "Geometry", 'GEOMETRY')
         label = "simplified shape of the model"
@@ -595,6 +622,9 @@ def generate_special(context, target, mode, shape, settings):
     if shape == 'BOX':
         obj = box_lod(context, source, collection, label, target)
         shape_label = "simple box"
+    elif shape == 'HULL':
+        obj = hull_lod(context, source, collection, label, target, getattr(settings, "hull_quality", 10))
+        shape_label = "convex hull of the model"
     elif template:
         obj = template_lod(template, target, source, collection, "%s [%s]" % (label, template.title()))
         shape_label = "%s template fitted to the model" % template.title()
@@ -604,7 +634,7 @@ def generate_special(context, target, mode, shape, settings):
 
     obj['dayz_generated_source'] = source.name
     obj['dayz_generated_shape_mode'] = shape
-    components = component_count(obj) if template else rebuild_components(obj)
+    components = component_count(obj) if (template or shape == 'HULL') else rebuild_components(obj)
     if settings.add_mass_special:
         apply_mass(obj, settings.total_mass)
 
@@ -634,8 +664,10 @@ def generate_special(context, target, mode, shape, settings):
     return obj, message, closed
 
 
-def generate_memory(context, mode, forward_axis='X+'):
-    """Memory LOD. Returns (object, message). An existing Memory is kept."""
+def generate_memory(context, mode, forward_axis='X+', points=None):
+    """Memory LOD. Returns (object, message). An existing Memory is kept.
+    points: which standard points a plain object gets (invview_point, bounding_box_points,
+    radius_point, center_point attributes, as on Scene.dzob_memory_lod); all of them when None."""
 
     existing = dayz_lod.find_existing_lod(context.scene, lod_type_name='MEMORY')
     if existing is not None:
@@ -662,7 +694,7 @@ def generate_memory(context, mode, forward_axis='X+'):
     from types import SimpleNamespace
     from ..utilities.lodgen import memory as lodgen_memory
 
-    options = SimpleNamespace(invview_point=True, bounding_box_points=True, radius_point=True, center_point=True)
+    options = SimpleNamespace(**{name: bool(getattr(points, name, True)) for name in ('invview_point', 'bounding_box_points', 'radius_point', 'center_point')})
     obj = lodgen_memory._create_memory_points(source, options)
     if obj is None:
         raise RuntimeError("No Memory points could be made")

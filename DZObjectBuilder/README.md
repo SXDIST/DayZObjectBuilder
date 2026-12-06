@@ -14,7 +14,7 @@ DayZ Object Builder (DZOB) is a free add-on for Blender to help content developm
 - PAA import
 - skeleton import-export (model.cfg)
 - object list import-export (for Terrain Builder)
-- Auto LODs Generator: Resolution, Geometry, Memory, Fire Geometry and View Geometry LODs in one click
+- LODs & Collision: Geometry, View / Fire Geometry, Memory, LandContact, View Pilot and visual LODs from one tick list
 - bundled DayZ character master rig, added from the `Add` menu
 - item grip tools: attach a held item to the hand with the engine's measured grip matrix, align it upright, solve the grip bone from an in-game probe log, and copy a bone channel out of an `.anm`
 - armature reconstruction

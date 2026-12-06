@@ -1,5 +1,5 @@
 """
-Test of the "Collision & Special LODs" panel (Object Builder tab) on procedurally built models:
+Test of the "Collision & Special LODs" panel (DayZ tab, LODs & Collision) on procedurally built models:
 
     blender -b -noaudio --factory-startup --python tests/fit_collision.py
 
@@ -91,7 +91,8 @@ class CollisionTest(unittest.TestCase):
             bpy.data.collections.remove(collection)
         settings = bpy.context.scene.dzob_collision
         for name in ("mode", "geometry_shape", "view_shape", "fire_shape", "fire_material_preset", "total_mass",
-                     "add_mass_special", "check_closed", "penetration_rvmat", "visual_levels"):
+                     "add_mass_special", "check_closed", "penetration_rvmat", "visual_levels", "hull_quality",
+                     "make_visual", "make_geometry", "make_view", "make_fire", "make_memory", "make_landcontact", "make_view_pilot"):
             settings.property_unset(name)
         settings.fire_custom_material = None
         self.model = make_model()
@@ -208,6 +209,62 @@ class CollisionTest(unittest.TestCase):
         self.assertAlmostEqual(sum(lods['GEOMETRY'].mass), 3.0, places=3)
         self.assertEqual({face.material for face in lods['FIRE_GEOMETRY'].faces}, {"dz\\data\\data\\penetration\\wood.rvmat"})
         self.assertIn("throwingimpulseposition", {s.name for s in lods['MEMORY'].selections})
+
+    def test_make_ticked(self):
+        """The merged panel's one button: every ticked LOD in one go, hull shapes, the user's named
+        properties, and nothing made twice on a second press."""
+
+        from DZObjectBuilder.fit import host, collision
+        scene = bpy.context.scene
+        settings = scene.dzob_collision
+        settings.total_mass = 20.0
+        settings.geometry_shape = 'HULL'
+        settings.fire_shape = 'HULL'
+        settings.view_shape = 'BOX'
+        settings.hull_quality = 10
+        settings.make_landcontact = True
+        settings.make_view_pilot = True
+        item = scene.dzob_fire_geometry_lod.named_properties.add()
+        item.name = "dzobtest"
+        item.value = "7"
+
+        self.assertIn('FINISHED', bpy.ops.dzob.lods_make(only='ALL'))
+        for lod_type in ('GEOMETRY', 'VIEW_GEOMETRY', 'FIRE_GEOMETRY', 'MEMORY', 'LANDCONTACT', 'VIEW'):
+            self.assertIsNotNone(lod(lod_type), lod_type)
+
+        # the hull wraps the whole table: one convex component, the legs' gaps closed over
+        geometry = lod('GEOMETRY')
+        self.assertIsNotNone(geometry.vertex_groups.get("Component01"))
+        self.assertIsNone(geometry.vertex_groups.get("Component02"))
+        self.assertLessEqual(len(geometry.data.vertices), 40)
+        self.assertAlmostEqual(collision.total_mass_of(geometry), 20.0, places=3)
+        low, high = world_bounds(geometry)
+        mlow, mhigh = world_bounds(self.model)
+        for axis in range(3):
+            self.assertAlmostEqual(low[axis], mlow[axis], places=3)
+            self.assertAlmostEqual(high[axis], mhigh[axis], places=3)
+        self.assertTrue(collision.mesh_closed_info(lod('FIRE_GEOMETRY'))[0])
+        self.assertIn(("dzobtest", "7"), list(host.lod_properties(lod('FIRE_GEOMETRY'))))
+
+        # visual LODs: the model became LOD 0 and four decimated copies follow it
+        resolutions = sorted(host.lod_resolution(obj) for obj in scene.objects if host.is_lod(obj) and host.lod_type_of(obj) == 'RESOLUTION')
+        self.assertEqual(len(resolutions), 5)
+
+        # a second press keeps what is there
+        count = len(scene.objects)
+        bpy.ops.dzob.lods_make(only='ALL')
+        self.assertEqual(len([obj for obj in scene.objects if host.lod_type_of(obj) == 'RESOLUTION']), 5)
+        self.assertEqual(len(scene.objects), count)
+
+        # one LOD alone, with its own button
+        collision.remove_existing(lod('LANDCONTACT'))
+        self.assertIn('FINISHED', bpy.ops.dzob.lods_make(only='LANDCONTACT'))
+        self.assertIsNotNone(lod('LANDCONTACT'))
+
+        # the whole set exports
+        lods = self.export("ticked")
+        for lod_type in ('GEOMETRY', 'VIEW_GEOMETRY', 'FIRE_GEOMETRY', 'MEMORY', 'LANDCONTACT'):
+            self.assertIn(lod_type, lods)
 
     def test_animal_mode(self):
         from DZObjectBuilder.fit import host
