@@ -13,11 +13,13 @@ It also covers the tools built on that matrix: the engine space solver, aligning
 a held item upright, and lifting a bone channel back out of a vanilla clip.
 
 It is an end to end regression, so it needs Blender and the mounted project drive.
-The reference number comes from the game, not from this add-on: with the vanilla
-water bottle held in the vanilla `p_1hd_erc_idle_low` stance, an in-game probe put
-the bottle 14.2 degrees off vertical. Every wrong conversion that was tried lands
-far outside the tolerance below - the mirrored y/z swap the .anm reader uses
-internally gives 165 degrees, and folding in the bone space fix gives 76 to 104.
+The reference comes from the game, not from this add-on: with the vanilla water
+bottle held in the vanilla `p_1hd_erc_idle_low` stance, an in-game frame
+(08.12.2026, standing, camera in front of the right hand) shows the bottle lying
+horizontal with the cap pointing forward and slightly out. An earlier reference
+of 14.2 degrees off vertical was wrong, and the conversion fitted to it put
+drinking bottles beside the ear, gives 14 degrees here. The mirrored
+y/z swap without the bone space fix gives 165.
 
 Skipped, not failed, when Blender or the project drive is missing.
 """
@@ -41,9 +43,10 @@ MOVE_CLIP = os.path.join("dz", "anims", "anm", "player", "moves", "1handed", "p_
 GEAR_CLIP = os.path.join("dz", "anims", "anm", "player", "ik", "gear", "water_bottle.anm")
 ITEM_MODEL = os.path.join("dz", "gear", "drinks", "WaterBottle.p3d")
 
-# Measured in game on the same stance, see the module docstring.
-EXPECTED_TILT = 14.2
-TILT_TOLERANCE = 5.0
+# Seen in game on the same stance, see the module docstring.
+EXPECTED_TILT = 90.0
+TILT_TOLERANCE = 15.0
+MIN_FORWARD = 0.8
 
 # The engine's grip matrix has no translation of its own, so the item's origin has
 # to land exactly on the grip bone. A non-identity inverse matrix on the Child Of
@@ -386,14 +389,18 @@ class TestItemGrip(unittest.TestCase):
         self.assertEqual(result["copy_leaked_tracks"], 0, "an NLA track from the temporary import was left behind")
         self.assertEqual(result["copy_leaked_actions"], 0, "the temporary action was left behind")
 
-    def test_bottle_stands_up_in_the_hand(self):
+    def test_bottle_lies_cap_forward_in_the_hand(self):
         result = self.measurement()
         tilt = result["tilt"]
 
         self.assertLess(
             abs(tilt - EXPECTED_TILT), TILT_TOLERANCE,
-            "bottle sits %.2f degrees off vertical, the game measured %.1f - the axis "
-            "conversion of the grip matrix has drifted (up axis %s)" % (tilt, EXPECTED_TILT, result["up"])
+            "bottle sits %.2f degrees off vertical, the game shows it horizontal - the axis "
+            "conversion of the grip matrix has drifted (up axis %s)" % (tilt, result["up"])
+        )
+        self.assertGreater(
+            result["up"][1], MIN_FORWARD,
+            "bottle cap does not point forward (up axis %s)" % result["up"]
         )
 
 

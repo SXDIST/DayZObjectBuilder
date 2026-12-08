@@ -52,18 +52,17 @@ GRIP_MATRIX_MEASURED = (
     (-0.00972291, 0.999951, 0.00162537),        # forward
 )
 
-# Blender to DayZ axis conversion: (x, y, z)_blender -> (x, z, -y)_dayz.
-#
-# Note this is the proper rotation (determinant +1), not the mirrored y/z swap
-# the .anm reader uses internally for keyframe data. The two differ by a
-# reflection, which for a rotation matrix is not a no-op: conjugating E through
-# the mirrored swap instead lands the item 165 degrees off. Pinned by tests/grip.py.
-MTX_AXES = Matrix(((1, 0, 0), (0, 0, 1), (0, -1, 0)))
+# The y/z swap both the .p3d and the .anm readers apply, and the inverse of the
+# bone space fix the .anm reader composes into every posed bone. E is in DayZ
+# bone space, RightHand_Dummy in Blender carries MTX_FIX, so E has to go through
+# both. Pinned by tests/grip.py against an in-game frame.
+MTX_SWAP = Matrix(((1, 0, 0), (0, 0, 1), (0, 1, 0)))
+MTX_FIX_INV = Matrix(((0, -1, 0), (1, 0, 0), (0, 0, 1)))
 
 
 # Conjugate the engine matrix into Blender's column convention:
 #
-#     M_blender = S^-1 * (M_dayz_rows)^T * S
+#     M_blender = F^-1 * W * (M_dayz_rows)^T * W
 #
 # The transposition is DayZ's row-major storage (rows are axes), the conjugation
 # is the axis change. Getting either one wrong is invisible in the viewport,
@@ -71,7 +70,7 @@ MTX_AXES = Matrix(((1, 0, 0), (0, 0, 1), (0, -1, 0)))
 def matrix_basis_from_rows(rows):
     engine = Matrix([tuple(row) for row in rows])
 
-    return (MTX_AXES.inverted() @ engine.transposed() @ MTX_AXES).to_4x4()
+    return (MTX_FIX_INV @ MTX_SWAP @ engine.transposed() @ MTX_SWAP).to_4x4()
 
 
 def rows_from_flat(values):
