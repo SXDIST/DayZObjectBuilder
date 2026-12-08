@@ -48,8 +48,8 @@ of the file (`P:\DZ\...`). **Those are Bohemia's game files and must never be co
 repository.** Without a local corpus the affected tests skip and the run prints a loud banner listing
 exactly which guarantees went unverified — a green run with that banner is *not* a verified run.
 
-`tests/grip.py` pins the item grip matrix against a number measured in the game: the vanilla water
-bottle held in `p_1hd_erc_idle_low` stands 14.2 degrees off vertical. It needs the vanilla files under
+`tests/grip.py` pins the item grip matrix against an in-game frame: the vanilla water
+bottle held in `p_1hd_erc_idle_low` lies horizontal, cap forward. It needs the vanilla files under
 `P:\` (or `DZOB_PROJECT_ROOT`) and skips without them or without Blender — again, a skipped run is not a
 verified one. The grip matrix itself is measured, never derived; see the header of
 `DZObjectBuilder/utilities/grip.py` before touching the conversion.

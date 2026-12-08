@@ -86,8 +86,11 @@ def _overlay_gear_ik(operator, context, arm, action, anim, logger):
 
     # Order parents first, same as the main import: each bone's placement is
     # composed against its parent's already-posed matrix.
+    clip_bones = {b.name.lower() for b in anim.bones}
     matched = []
     for gbone in gear.bones:
+        if gbone.name.lower() in clip_bones:
+            continue
         pb = blbones.get(gbone.name.lower())
         if pb is not None:
             matched.append((gbone, pb))
@@ -230,7 +233,7 @@ def import_file(operator, context):
         # absolute pose. The .anm format carries no reference pose of its own,
         # so the bone's own first keyframe stands in for that diff-pose frame.
         # See the constants above for which bones/formats this applies to.
-        if abone.additive and quats and not anim.is_v6 and not _is_arm_chain_bone(abone.name):
+        if abone.additive and abone.flags != 2 and quats and not anim.is_v6 and not _is_arm_chain_bone(abone.name):
             ref = quats[0]
             quats = [ref.inverted() @ q for q in quats]
 
